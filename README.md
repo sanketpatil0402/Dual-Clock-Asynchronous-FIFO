@@ -15,24 +15,6 @@ make          # runs everything: FWFT mode, standard mode, and the CDC skew corn
 
 ---
 
-## Why v2
-
-v1 of this project was a textbook Gray-pointer FIFO. It simulated cleanly, but it
-had two defects of the exact kind Cummings calls the *"99 % correct trap"* —
-bugs that pass simulation and only surface in silicon:
-
-1. **The Gray pointer was generated combinationally** (`always @(*)`) and fed
-   straight into the synchronizer. The whole safety argument for Gray coding
-   assumes the crossing bus is driven by a **flip-flop**; combinational logic can
-   glitch on its way to the synchronizer and be captured as a code word that was
-   never actually asserted.
-2. **The two clock domains had independent resets.** Resetting one side alone
-   zeroes one pointer while the other keeps counting, which corrupts the
-   full/empty comparison and silently destroys data.
-
-Neither of these fails in a zero-delay RTL simulation, which is precisely why
-they were still there. v2 fixes both structurally and adds the status/threshold
-interface a real system needs. Full change list: [`SPEC.md` §10](SPEC.md).
 
 ---
 
